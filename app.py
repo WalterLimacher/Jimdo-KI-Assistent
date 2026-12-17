@@ -1,4 +1,5 @@
 import os
+import urllib.request
 import hmac
 from flask import session, redirect
 
@@ -8,6 +9,14 @@ from openai import OpenAI
 app = Flask(__name__)
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 client = OpenAI()
+@app.route("/browser-test")
+def browser_test():
+    url = os.environ.get("PLAYWRIGHT_MCP_URL")
+
+    if not url:
+        return "Browseradresse fehlt.", 500
+
+    return "Playwright-Browseradresse ist konfiguriert."
 @app.before_request
 def check_password():
     if request.endpoint == "login":
