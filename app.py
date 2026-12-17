@@ -1,9 +1,41 @@
 import os
+import hmac
+from flask import session, redirect
+
 from flask import Flask, request, jsonify, render_template_string
 from openai import OpenAI
 
 app = Flask(__name__)
+app.secret_key = os.environ["FLASK_SECRET_KEY"]
 client = OpenAI()
+@app.before_request
+def check_password():
+    if request.endpoint == "login":
+        return None
+
+    if not session.get("authenticated"):
+        return redirect("/login")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        expected = os.environ["APP_PASSWORD"]
+
+        if hmac.compare_digest(password, expected):
+            session.clear()
+            session["authenticated"] = True
+            return redirect("/")
+
+    return """
+    <h2>Jimdo-KI-Assistent</h2>
+    <p>Bitte Passwort eingeben:</p>
+    <form method="post">
+        <input type="password" name="password" required>
+        <button type="submit">Anmelden</button>
+    </form>
+    """
 
 HTML = """
 <!DOCTYPE html>
