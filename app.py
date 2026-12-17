@@ -11,12 +11,44 @@ app.secret_key = os.environ["FLASK_SECRET_KEY"]
 client = OpenAI()
 @app.route("/browser-test")
 def browser_test():
-    url = os.environ.get("PLAYWRIGHT_MCP_URL")
+    from urllib.parse import urlsplit, urlunsplit
+    from urllib.error import HTTPError, URLError
 
-    if not url:
+    mcp_url = os.environ.get("PLAYWRIGHT_MCP_URL")
+
+    if not mcp_url:
         return "Browseradresse fehlt.", 500
 
-    return "Playwright-Browseradresse ist konfiguriert."
+    parts = urlsplit(mcp_url)
+    health_url = urlunsplit((
+        parts.scheme,
+        parts.netloc,
+        "/health",
+        "",
+        ""
+    ))
+
+    try:
+        with urllib.request.urlopen(
+            health_url, timeout=10
+        ) as response:
+            if response.status == 200:
+                return "Browserdienst ist erreichbar."
+
+            return "Browserdienst antwortet: " + str(
+                response.status
+            )
+
+    except HTTPError as error:
+        return "Browserdienst antwortet mit HTTP " + str(
+            error.code
+        )
+
+    except URLError:
+        return "Browserdienst nicht erreichbar.", 502
+
+    except Exception:
+        return "Verbindungstest fehlgeschlagen.", 502
 @app.before_request
 def check_password():
     if request.endpoint == "login":
