@@ -1,4 +1,5 @@
 import os
+import asyncio
 import urllib.request
 import hmac
 from flask import session, redirect
@@ -9,6 +10,29 @@ from openai import OpenAI
 app = Flask(__name__)
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 client = OpenAI()
+@app.route("/mcp-test")
+def mcp_test():
+    from mcp import Client
+
+    url = os.environ.get("PLAYWRIGHT_MCP_URL", "").strip()
+
+    if not url:
+        return "MCP-Adresse fehlt.", 500
+
+    async def check():
+        async with Client(url) as browser:
+            result = await browser.list_tools()
+            return [tool.name for tool in result.tools]
+
+    try:
+        tools = asyncio.run(asyncio.wait_for(check(), timeout=15))
+        return jsonify({
+            "status": "MCP verbunden",
+            "tools": tools
+        })
+    except Exception:
+        app.logger.exception("MCP-Verbindung fehlgeschlagen")
+        return "MCP-Verbindung fehlgeschlagen. Bitte Railway-Protokoll prüfen.", 502
 @app.route("/browser-test")
 def browser_test():
     from urllib.parse import urlsplit, urlunsplit
