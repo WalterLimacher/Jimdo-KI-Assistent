@@ -52,7 +52,7 @@ def browser_open_test():
                         arguments={"url": "https://example.com"}
                     )
 
-                    if result.isError:
+                    if result.is_error:
                         raise RuntimeError("Browsernavigation fehlgeschlagen")
 
                     return "Browser hat die Testseite geöffnet."
