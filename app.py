@@ -197,7 +197,7 @@ HTML = """
 def home():
     if request.method == "POST":
         message = request.form.get("message", "").strip()
-
+        website = request.form.get("website", "").strip()
         if not message:
             return render_template_string(HTML, answer="Bitte eine Nachricht eingeben.")
 
