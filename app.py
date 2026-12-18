@@ -13,7 +13,7 @@ client = OpenAI()
 @app.route("/mcp-test")
 def mcp_test():
     from mcp import ClientSession
-    from mcp.client.streamable_http import streamablehttp_client
+    from mcp.client.streamable_http import streamable_http_client
 
     url = os.environ.get("PLAYWRIGHT_MCP_URL", "").strip()
     token = os.environ.get("PLAYWRIGHT_TOKEN", "").strip()
@@ -29,7 +29,7 @@ def mcp_test():
             "Authorization": f"Bearer {token}"
         }
 
-        async with streamablehttp_client(
+        async with streamable_http_client(
             url,
             headers=headers
         ) as (read, write, _):
