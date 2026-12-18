@@ -12,27 +12,46 @@ app.secret_key = os.environ["FLASK_SECRET_KEY"]
 client = OpenAI()
 @app.route("/mcp-test")
 def mcp_test():
-    from mcp import Client
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamablehttp_client
 
     url = os.environ.get("PLAYWRIGHT_MCP_URL", "").strip()
+    token = os.environ.get("PLAYWRIGHT_TOKEN", "").strip()
 
     if not url:
         return "MCP-Adresse fehlt.", 500
 
+    if not token:
+        return "MCP-Token fehlt.", 500
+
     async def check():
-        async with Client(url) as browser:
-            result = await browser.list_tools()
-            return [tool.name for tool in result.tools]
+        headers = {
+            "Authorization": f"Bearer {token}"
+        }
+
+        async with streamablehttp_client(
+            url,
+            headers=headers
+        ) as (read, write, _):
+
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                result = await session.list_tools()
+                return [tool.name for tool in result.tools]
 
     try:
-        tools = asyncio.run(asyncio.wait_for(check(), timeout=15))
+        tools = asyncio.run(
+            asyncio.wait_for(check(), timeout=20)
+        )
+
         return jsonify({
             "status": "MCP verbunden",
             "tools": tools
         })
+
     except Exception:
         app.logger.exception("MCP-Verbindung fehlgeschlagen")
-        return "MCP-Verbindung fehlgeschlagen. Bitte Railway-Protokoll prüfen.", 502
+        return "MCP-Verbindung fehlgeschlagen. Railway-Protokoll prüfen.", 502
 @app.route("/browser-test")
 def browser_test():
     from urllib.parse import urlsplit, urlunsplit
