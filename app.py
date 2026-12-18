@@ -166,8 +166,22 @@ HTML = """
 </head>
 <body>
 <h1>Mein Jimdo-KI-Assistent</h1>
-<p>Was möchtest du an deiner Webseite ändern?</p>
+
 <form method="post">
+<h2>Webseite auswählen</h2>
+
+<label for="website">Webseitenadresse:</label>
+<br>
+<input
+    type="url"
+    id="website"
+    name="website"
+    placeholder="https://www.meine-webseite.ch"
+    style="width:400px;max-width:90%;padding:10px;"
+>
+<br><br>
+<p>Was möchtest du an deiner Webseite ändern?</p>
+
 <textarea name="message" rows="5" cols="50"></textarea>
 <br><button type="submit">Senden</button>
 </form>
