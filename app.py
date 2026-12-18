@@ -22,6 +22,50 @@ def mcp_info():
             inspect.signature(streamable_http_client)
         )
     })
+@app.route("/browser-open-test")
+def browser_open_test():
+    import httpx2
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    url = os.environ.get("PLAYWRIGHT_MCP_URL", "").strip()
+    token = os.environ.get("PLAYWRIGHT_TOKEN", "").strip()
+
+    if not url or not token:
+        return "Browserkonfiguration fehlt.", 500
+
+    async def check():
+        async with httpx2.AsyncClient(
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=httpx2.Timeout(30.0, read=60.0)
+        ) as http_client:
+
+            async with streamable_http_client(
+                url, http_client=http_client
+            ) as (read, write):
+
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+
+                    result = await session.call_tool(
+                        "browser_navigate",
+                        arguments={"url": "https://example.com"}
+                    )
+
+                    if result.isError:
+                        raise RuntimeError("Browsernavigation fehlgeschlagen")
+
+                    return "Browser hat die Testseite geöffnet."
+
+    try:
+        message = asyncio.run(
+            asyncio.wait_for(check(), timeout=45)
+        )
+        return jsonify({"status": message})
+
+    except Exception:
+        app.logger.exception("Browseraufruf fehlgeschlagen")
+        return "Browseraufruf fehlgeschlagen. Railway-Protokoll prüfen.", 502    
 @app.route("/mcp-test")
 def mcp_test():
     import httpx2
