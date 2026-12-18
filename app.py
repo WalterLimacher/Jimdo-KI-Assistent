@@ -24,6 +24,7 @@ def mcp_info():
     })
 @app.route("/mcp-test")
 def mcp_test():
+    import httpx2
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
 
@@ -37,21 +38,25 @@ def mcp_test():
         return "MCP-Token fehlt.", 500
 
     async def check():
-        headers = {
-            "Authorization": f"Bearer {token}"
-        }
+    headers = {
+        "Authorization": f"Bearer {token}"
+    }
+
+    async with httpx2.AsyncClient(
+        headers=headers,
+        timeout=httpx2.Timeout(30.0, read=300.0)
+    ) as http_client:
 
         async with streamable_http_client(
             url,
-            headers=headers
+            http_client=http_client
         ) as (read, write, _):
 
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 result = await session.list_tools()
                 return [tool.name for tool in result.tools]
-
-    try:
+         try:
         tools = asyncio.run(
             asyncio.wait_for(check(), timeout=20)
         )
@@ -63,7 +68,8 @@ def mcp_test():
 
     except Exception:
         app.logger.exception("MCP-Verbindung fehlgeschlagen")
-        return "MCP-Verbindung fehlgeschlagen. Railway-Protokoll prüfen.", 502
+        return "MCP-Verbindung fehlgeschlagen. Railway-Protokoll prüfen.", 502           
+    
 @app.route("/browser-test")
 def browser_test():
     from urllib.parse import urlsplit, urlunsplit
