@@ -95,14 +95,17 @@ def browser_open_test():
 
 def analysiere_webseite(website):
     if not pruefe_webadresse(website):
-        raise ValueError(
-            "Ungültige Webseitenadresse"
-        )
+        raise ValueError("Ungültige Webseitenadresse")
+
+    # Vorerst nur die festgelegte Testseite verwenden
+    testadresse = "https://example.com"
 
     return {
         "website": website,
-        "status": "Adresse geprüft"
+        "testadresse": testadresse,
+        "status": "Bereit für Browseranalyse"
     }
+
 @app.route("/browser-test")
 def browser_test():
     from urllib.parse import urlsplit, urlunsplit
