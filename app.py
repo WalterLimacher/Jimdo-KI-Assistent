@@ -198,15 +198,37 @@ HTML = """
 """
 
 def pruefe_webadresse(website):
-    parsed = urlsplit(website)
+    try:
+        parsed = urlsplit(website)
 
-    if parsed.scheme not in ("http", "https"):
+        if parsed.scheme not in ("http", "https"):
+            return False
+
+        if not parsed.hostname:
+            return False
+
+        if parsed.username or parsed.password:
+            return False
+
+        hostname = parsed.hostname
+
+        if hostname.lower() == "localhost":
+            return False
+
+        if hostname.lower().endswith((".local", ".internal")):
+            return False
+
+        try:
+            ip = ipaddress.ip_address(hostname)
+            if not ip.is_global:
+                return False
+        except ValueError:
+            pass
+
+        return True
+
+    except ValueError:
         return False
-
-    if not parsed.hostname:
-        return False
-
-    return True
 
 
 @app.route("/", methods=["GET", "POST"])
