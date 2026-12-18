@@ -55,7 +55,23 @@ def browser_open_test():
                     if result.is_error:
                         raise RuntimeError("Browsernavigation fehlgeschlagen")
 
-                    return "Browser hat die Testseite geöffnet."
+                                        snapshot = await session.call_tool(
+                        "browser_snapshot",
+                        arguments={}
+                    )
+
+                    if snapshot.is_error:
+                        raise RuntimeError(
+                            "Webseiteninhalt konnte nicht gelesen werden"
+                        )
+
+                    texte = [
+                        item.text
+                        for item in snapshot.content
+                        if item.type == "text"
+                    ]
+
+                    return "\n".join(texte)[:5000]
 
     try:
         message = asyncio.run(
