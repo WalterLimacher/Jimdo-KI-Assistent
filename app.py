@@ -50,7 +50,7 @@ def mcp_test():
             async with streamable_http_client(
                 url,
                 http_client=http_client
-            ) as (read, write, _):
+            ) as (read, write):
 
                 async with ClientSession(read, write) as session:
                     await session.initialize()
