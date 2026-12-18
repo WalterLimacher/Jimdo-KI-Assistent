@@ -92,6 +92,17 @@ def browser_open_test():
             "Browseraufruf fehlgeschlagen. Railway-Protokoll prüfen.",
             502
         )    
+
+def analysiere_webseite(website):
+    if not pruefe_webadresse(website):
+        raise ValueError(
+            "Ungültige Webseitenadresse"
+        )
+
+    return {
+        "website": website,
+        "status": "Adresse geprüft"
+    }
 @app.route("/browser-test")
 def browser_test():
     from urllib.parse import urlsplit, urlunsplit
