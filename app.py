@@ -1,5 +1,8 @@
 import os
 from urllib.parse import urlsplit
+import ipaddress
+import socket
+from urllib.parse import urljoin
 import asyncio
 import urllib.request
 import hmac
@@ -193,6 +196,18 @@ HTML = """
 </body>
 </html>
 """
+
+def pruefe_webadresse(website):
+    parsed = urlsplit(website)
+
+    if parsed.scheme not in ("http", "https"):
+        return False
+
+    if not parsed.hostname:
+        return False
+
+    return True
+
 
 @app.route("/", methods=["GET", "POST"])
 def home():
