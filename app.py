@@ -237,14 +237,11 @@ def home():
         message = request.form.get("message", "").strip()
         website = request.form.get("website", "").strip()
 
-        if website:
-            parsed = urlsplit(website)
-
-            if parsed.scheme not in ("http", "https") or not parsed.hostname:
-                return render_template_string(
-                    HTML,
-                    answer="Bitte eine gültige Webseitenadresse mit https:// eingeben."
-                )
+           if website and not pruefe_webadresse(website):
+            return render_template_string(
+                HTML,
+                answer="Bitte eine gültige öffentliche Webseitenadresse eingeben."
+            )
         if not message:
             return render_template_string(HTML, answer="Bitte eine Nachricht eingeben.")
 
