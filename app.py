@@ -10,6 +10,18 @@ from openai import OpenAI
 app = Flask(__name__)
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 client = OpenAI()
+@app.route("/mcp-info")
+def mcp_info():
+    import inspect
+    from importlib.metadata import version
+    from mcp.client.streamable_http import streamable_http_client
+
+    return jsonify({
+        "mcp_version": version("mcp"),
+        "supported_parameters": str(
+            inspect.signature(streamable_http_client)
+        )
+    })
 @app.route("/mcp-test")
 def mcp_test():
     from mcp import ClientSession
