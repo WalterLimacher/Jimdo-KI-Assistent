@@ -273,7 +273,7 @@ def home():
                 "für Jimdo Creator. Du gibst Vorschläge, "
                 "führst aber noch keine Webseitenänderungen aus."
             ),
-            input=message,
+            input=f"Webseitenadresse: {website}\n\nAnfrage des Benutzers: {message}",
             max_output_tokens=500
         )
 
