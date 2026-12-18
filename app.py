@@ -87,54 +87,7 @@ def browser_open_test():
         return (
             "Browseraufruf fehlgeschlagen. Railway-Protokoll prüfen.",
             502
-        )
-def mcp_test():
-    import httpx2
-    from mcp import ClientSession
-    from mcp.client.streamable_http import streamable_http_client
-
-    url = os.environ.get("PLAYWRIGHT_MCP_URL", "").strip()
-    token = os.environ.get("PLAYWRIGHT_TOKEN", "").strip()
-
-    if not url:
-        return "MCP-Adresse fehlt.", 500
-
-    if not token:
-        return "MCP-Token fehlt.", 500
-
-    async def check():
-        headers = {
-            "Authorization": f"Bearer {token}"
-        }
-
-        async with httpx2.AsyncClient(
-            headers=headers,
-            timeout=httpx2.Timeout(30.0, read=300.0)
-        ) as http_client:
-
-            async with streamable_http_client(
-                url,
-                http_client=http_client
-            ) as (read, write):
-
-                async with ClientSession(read, write) as session:
-                    await session.initialize()
-                    result = await session.list_tools()
-                    return [tool.name for tool in result.tools]
-
-    try:
-        tools = asyncio.run(
-            asyncio.wait_for(check(), timeout=20)
-        )
-
-        return jsonify({
-            "status": "MCP verbunden",
-            "tools": tools
-        })
-
-    except Exception:
-        app.logger.exception("MCP-Verbindung fehlgeschlagen")
-        return "MCP-Verbindung fehlgeschlagen. Railway-Protokoll prüfen.", 502      
+        )    
 @app.route("/browser-test")
 def browser_test():
     from urllib.parse import urlsplit, urlunsplit
