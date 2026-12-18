@@ -94,17 +94,60 @@ def browser_open_test():
         )    
 
 def analysiere_webseite(website):
+    import httpx2
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
     if not pruefe_webadresse(website):
         raise ValueError("Ungültige Webseitenadresse")
 
-    # Vorerst nur die festgelegte Testseite verwenden
-    testadresse = "https://example.com"
+    url = os.environ.get("PLAYWRIGHT_MCP_URL", "").strip()
+    token = os.environ.get("PLAYWRIGHT_TOKEN", "").strip()
 
-    return {
-        "website": website,
-        "testadresse": testadresse,
-        "status": "Bereit für Browseranalyse"
-    }
+    if not url or not token:
+        raise RuntimeError("Browserkonfiguration fehlt")
+
+    async def lesen():
+        async with httpx2.AsyncClient(
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=httpx2.Timeout(30.0, read=60.0)
+        ) as http_client:
+
+            async with streamable_http_client(
+                url,
+                http_client=http_client
+            ) as (read, write):
+
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+
+                    result = await session.call_tool(
+                        "browser_navigate",
+                        arguments={"url": "https://example.com"}
+                    )
+
+                    if result.is_error:
+                        raise RuntimeError("Browsernavigation fehlgeschlagen")
+
+                    snapshot = await session.call_tool(
+                        "browser_snapshot",
+                        arguments={}
+                    )
+
+                    if snapshot.is_error:
+                        raise RuntimeError("Webseiteninhalt konnte nicht gelesen werden")
+
+                    texte = [
+                        item.text
+                        for item in snapshot.content
+                        if item.type == "text"
+                    ]
+
+                    return "\n".join(texte)[:5000]
+
+    return asyncio.run(
+        asyncio.wait_for(lesen(), timeout=45)
+    )
 
 @app.route("/browser-test")
 def browser_test():
