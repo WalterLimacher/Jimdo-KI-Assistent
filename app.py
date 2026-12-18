@@ -237,16 +237,23 @@ def home():
         message = request.form.get("message", "").strip()
         website = request.form.get("website", "").strip()
 
-           if website and not pruefe_webadresse(website):
+        if website and not pruefe_webadresse(website):
             return render_template_string(
                 HTML,
                 answer="Bitte eine gültige öffentliche Webseitenadresse eingeben."
             )
+
         if not message:
-            return render_template_string(HTML, answer="Bitte eine Nachricht eingeben.")
+            return render_template_string(
+                HTML,
+                answer="Bitte eine Nachricht eingeben."
+            )
 
         if len(message) > 2000:
-            return render_template_string(HTML, answer="Nachricht ist zu lang.")
+            return render_template_string(
+                HTML,
+                answer="Nachricht ist zu lang."
+            )
 
         response = client.responses.create(
             model="gpt-4.1-mini",
