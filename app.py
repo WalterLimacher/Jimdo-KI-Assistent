@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlsplit
 import asyncio
 import urllib.request
 import hmac
@@ -196,8 +197,17 @@ HTML = """
 @app.route("/", methods=["GET", "POST"])
 def home():
     if request.method == "POST":
-        message = request.form.get("message", "").strip()
+              message = request.form.get("message", "").strip()
         website = request.form.get("website", "").strip()
+
+        if website:
+            parsed = urlsplit(website)
+
+            if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                return render_template_string(
+                    HTML,
+                    answer="Bitte eine gültige Webseitenadresse mit https:// eingeben."
+                )
         if not message:
             return render_template_string(HTML, answer="Bitte eine Nachricht eingeben.")
 
