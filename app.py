@@ -312,6 +312,18 @@ def home():
                 answer="Nachricht ist zu lang."
             )
 
+        
+                webseiteninhalt = ""
+
+        if website:
+            try:
+                webseiteninhalt = analysiere_webseite(website)
+            except Exception:
+                app.logger.exception("Webseitenanalyse fehlgeschlagen")
+                return render_template_string(
+                    HTML,
+                    answer="Die Testseite konnte nicht analysiert werden."
+                )
         response = client.responses.create(
             model="gpt-4.1-mini",
             instructions=(
@@ -319,8 +331,8 @@ def home():
                 "für Jimdo Creator. Du gibst Vorschläge, "
                 "führst aber noch keine Webseitenänderungen aus."
             ),
-            input=f"Webseitenadresse: {website}\n\nAnfrage des Benutzers: {message}",
-            max_output_tokens=500
+           input=f"Webseitenadresse: {website}\n\nAusgelesener Inhalt der Testseite:\n{webseiteninhalt}\n\nAnfrage des Benutzers: {message}",
+                        max_output_tokens=500
         )
 
         return render_template_string(
