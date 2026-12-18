@@ -41,7 +41,8 @@ def browser_open_test():
         ) as http_client:
 
             async with streamable_http_client(
-                url, http_client=http_client
+                url,
+                http_client=http_client
             ) as (read, write):
 
                 async with ClientSession(read, write) as session:
@@ -53,9 +54,11 @@ def browser_open_test():
                     )
 
                     if result.is_error:
-                        raise RuntimeError("Browsernavigation fehlgeschlagen")
+                        raise RuntimeError(
+                            "Browsernavigation fehlgeschlagen"
+                        )
 
-                                        snapshot = await session.call_tool(
+                    snapshot = await session.call_tool(
                         "browser_snapshot",
                         arguments={}
                     )
@@ -81,8 +84,10 @@ def browser_open_test():
 
     except Exception:
         app.logger.exception("Browseraufruf fehlgeschlagen")
-        return "Browseraufruf fehlgeschlagen. Railway-Protokoll prüfen.", 502    
-@app.route("/mcp-test")
+        return (
+            "Browseraufruf fehlgeschlagen. Railway-Protokoll prüfen.",
+            502
+        )
 def mcp_test():
     import httpx2
     from mcp import ClientSession
