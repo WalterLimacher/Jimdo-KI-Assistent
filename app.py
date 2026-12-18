@@ -197,7 +197,7 @@ HTML = """
 @app.route("/", methods=["GET", "POST"])
 def home():
     if request.method == "POST":
-              message = request.form.get("message", "").strip()
+        message = request.form.get("message", "").strip()
         website = request.form.get("website", "").strip()
 
         if website:
