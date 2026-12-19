@@ -326,9 +326,14 @@ def home():
         response = client.responses.create(
             model="gpt-4.1-mini",
             instructions=(
-                "Du bist ein deutschsprachiger Assistent "
-                "für Jimdo Creator. Du gibst Vorschläge, "
-                "führst aber noch keine Webseitenänderungen aus."
+                "Du bist ein deutschsprachiger Assistent für Webseitenanalysen. "
+                "Verwende den tatsächlich ausgelesenen Webseiteninhalt. "
+                "Unterscheide zwischen Seitentitel und sichtbaren Überschriften. "
+                "Wenn keine Überschrift erkennbar ist, nenne den Seitentitel "
+                "und erkläre den Unterschied. "
+                "Erfinde keine Webseiteninhalte. "
+                "Du darfst noch keine Webseitenänderungen ausführen."
+                             
             ),
            input=f"Webseitenadresse: {website}\n\nAusgelesener Inhalt der Testseite:\n{webseiteninhalt}\n\nAnfrage des Benutzers: {message}",
                         max_output_tokens=500
