@@ -194,6 +194,48 @@ def browser_test():
 
     except Exception:
         return "Verbindungstest fehlgeschlagen.", 502
+
+@app.route("/mcp-test")
+def mcp_test():
+    import httpx2
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    url = os.environ.get("PLAYWRIGHT_MCP_URL", "").strip()
+    token = os.environ.get("PLAYWRIGHT_TOKEN", "").strip()
+
+    if not url or not token:
+        return "MCP-Konfiguration fehlt.", 500
+
+    async def check():
+        async with httpx2.AsyncClient(
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=httpx2.Timeout(30.0, read=60.0)
+        ) as http_client:
+
+            async with streamable_http_client(
+                url,
+                http_client=http_client
+            ) as (read, write):
+
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    result = await session.list_tools()
+                    return [tool.name for tool in result.tools]
+
+    try:
+        tools = asyncio.run(
+            asyncio.wait_for(check(), timeout=20)
+        )
+
+        return jsonify({
+            "status": "MCP verbunden",
+            "tools": tools
+        })
+
+    except Exception:
+        app.logger.exception("MCP-Verbindung fehlgeschlagen")
+        return "MCP-Verbindung fehlgeschlagen.", 502
 @app.before_request
 def check_password():
     if request.endpoint == "login":
