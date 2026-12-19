@@ -312,8 +312,7 @@ def home():
                 answer="Nachricht ist zu lang."
             )
 
-        
-                webseiteninhalt = ""
+        webseiteninhalt = ""
 
         if website:
             try:
