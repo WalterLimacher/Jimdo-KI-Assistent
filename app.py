@@ -154,6 +154,15 @@ def analysiere_webseite(website):
         asyncio.wait_for(lesen(), timeout=45)
     )
 
+
+@app.route("/webseiten-auswahl-test")
+def webseiten_auswahl_test():
+    return jsonify({
+        "status": "Testwebseiten freigegeben",
+        "webseiten": sorted(ERLAUBTE_WEBSEITEN)
+    })
+
+
 @app.route("/browser-test")
 def browser_test():
     from urllib.parse import urlsplit, urlunsplit
