@@ -13,7 +13,9 @@ from openai import OpenAI
 
 ERLAUBTE_WEBSEITEN = {
     "https://example.com",
+    "https://www.iana.org/domains/reserved",
 }
+
 app = Flask(__name__)
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 client = OpenAI()
