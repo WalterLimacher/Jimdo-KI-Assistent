@@ -11,6 +11,9 @@ from flask import session, redirect
 from flask import Flask, request, jsonify, render_template_string
 from openai import OpenAI
 
+ERLAUBTE_WEBSEITEN = {
+    "https://example.com",
+}
 app = Flask(__name__)
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 client = OpenAI()
@@ -255,6 +258,9 @@ HTML = """
 """
 
 def pruefe_webadresse(website):
+    if website not in ERLAUBTE_WEBSEITEN:
+        return False
+
     try:
         parsed = urlsplit(website)
 
